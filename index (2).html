@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agrinho 2026 – Desenvolvimento Front-End</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --verde:   #1a6b2a;
+      --verde2:  #2d9e4f;
+      --verde3:  #a8e6bc;
+      --amarelo: #e8c832;
+      --terra:   #8b4513;
+      --creme:   #f5f0e8;
+      --escuro:  #0e1a12;
+      --branco:  #ffffff;
+      --mono:    'DM Mono', monospace;
+      --sans:    'DM Sans', sans-serif;
+      --display: 'Syne', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--escuro);
+      color: var(--branco);
+      overflow-x: hidden;
+    }
+
+    /* ─── CANVAS de fundo ─── */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ─── TUDO acima do canvas ─── */
+    .layer { position: relative; z-index: 1; }
+
+    /* ─── HEADER / NAV ─── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 4rem;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      backdrop-filter: blur(12px);
+      background: rgba(14,26,18,0.7);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: var(--amarelo);
+    }
+
+    .nav-logo span { color: var(--verde3); }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.55);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color .25s;
+    }
+
+    .nav-links a:hover { color: var(--amarelo); }
+
+    .nav-badge {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 4px 12px;
+      border: 1px solid var(--amarelo);
+      border-radius: 100px;
+      color: var(--amarelo);
+      letter-spacing: 0.08em;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6rem 4rem 4rem;
+    }
+
+    .hero-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--verde3);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-label::before {
+      content: '';
+      display: block;
+      width: 32px;
+      height: 1px;
+      background: var(--verde3);
+    }
+
+    .hero-title {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      color: var(--branco);
+      max-width: 900px;
+    }
+
+    .hero-title em {
+      font-style: normal;
+      color: var(--amarelo);
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero-title em::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--verde2);
+      border-radius: 2px;
+      animation: underline-grow 1.2s 0.8s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @keyframes underline-grow {
+      from { transform: scaleX(0); transform-origin: left; }
+      to   { transform: scaleX(1); transform-origin: left; }
+    }
+
+    .hero-sub {
+      margin-top: 2.5rem;
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: rgba(255,255,255,0.55);
+      max-width: 520px;
+      font-weight: 300;
+    }
+
+    .hero-ctas {
+      margin-top: 3rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      padding: 14px 32px;
+      background: var(--amarelo);
+      color: var(--escuro);
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(232,200,50,0.3);
+    }
+
+    .btn-outline {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      padding: 14px 28px;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 4px;
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      display: inline-block;
+      transition: border-color .25s, color .25s;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--verde3);
+      color: var(--verde3);
+    }
+
+    .hero-scroll {
+      margin-top: 5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      animation: fade-up 2s 1.5s ease both;
+    }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .scroll-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--verde2);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.6); }
+    }
+
+    /* ─── STATS BAND ─── */
+    .stats-band {
+      padding: 2rem 4rem;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+
+    .stat-item {
+      padding: 2rem;
+      border-right: 1px solid rgba(255,255,255,0.07);
+      text-align: center;
+      animation: fade-in 0.6s ease both;
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-num {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 2.8rem;
+      color: var(--amarelo);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-top: 0.4rem;
+    }
+
+    /* ─── SEÇÃO SOBRE ─── */
+    .section {
+      padding: 7rem 4rem;
+    }
+
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--verde3);
+      margin-bottom: 1.2rem;
+    }
+
+    .section-title {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--branco);
+      max-width: 700px;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-title mark {
+      background: none;
+      color: var(--verde2);
+    }
+
+    .section-body {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.55);
+      max-width: 560px;
+      font-weight: 300;
+    }
+
+    /* ─── GRID TEMÁTICO ─── */
+    .temas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .tema-card {
+      background: var(--escuro);
+      padding: 2.5rem;
+      transition: background .3s;
+      cursor: default;
+    }
+
+    .tema-card:hover { background: #121e15; }
+
+    .tema-icon {
+      font-size: 2.2rem;
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+
+    .tema-title {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--branco);
+      margin-bottom: 0.6rem;
+    }
+
+    .tema-desc {
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: rgba(255,255,255,0.45);
+      font-weight: 300;
+    }
+
+    .tema-num {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      color: var(--verde3);
+      margin-bottom: 1rem;
+      opacity: 0.7;
+    }
+
+    /* ─── REQUISITOS ─── */
+    .req-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    .req-list {
+      list-style: none;
+      margin-top: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .req-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.25rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      animation: slide-in 0.5s ease both;
+    }
+
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateX(-16px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .req-num {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--verde3);
+      padding-top: 3px;
+      min-width: 28px;
+    }
+
+    .req-text {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .req-text strong {
+      color: var(--branco);
+      font-weight: 500;
+    }
+
+    /* ─── TECH STACK ─── */
+    .tech-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+
+    .tech-pill {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      padding: 6px 16px;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 100px;
+      color: rgba(255,255,255,0.6);
+      transition: border-color .2s, color .2s;
+    }
+
+    .tech-pill:hover {
+      border-color: var(--verde3);
+      color: var(--verde3);
+    }
+
+    .tech-pill.destaque {
+      border-color: var(--amarelo);
+      color: var(--amarelo);
+    }
+
+    /* ─── TIMELINE ─── */
+    .timeline {
+      margin-top: 3rem;
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--verde2), transparent);
+    }
+
+    .tl-item {
+      position: relative;
+      padding: 0 0 2.5rem 1.5rem;
+    }
+
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      left: -0.35rem;
+      top: 0.4rem;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--verde2);
+      border: 2px solid var(--escuro);
+    }
+
+    .tl-date {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--verde3);
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+
+    .tl-event {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--branco);
+      margin-bottom: 0.25rem;
+    }
+
+    .tl-desc {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.45);
+      font-weight: 300;
+    }
+
+    /* ─── CTA FINAL ─── */
+    .cta-section {
+      padding: 8rem 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: 'AGRINHO';
+      position: absolute;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 22vw;
+      color: rgba(255,255,255,0.02);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      pointer-events: none;
+      letter-spacing: -0.04em;
+    }
+
+    .cta-title {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--branco);
+      margin-bottom: 1.5rem;
+    }
+
+    .cta-sub {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.5);
+      max-width: 440px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 2rem 4rem;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-copy {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .footer-senar {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.2);
+      letter-spacing: 0.08em;
+    }
+
+    /* ─── ANIMAÇÕES de entrada ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links, .nav-badge { display: none; }
+      .hero { padding: 5rem 1.5rem 3rem; }
+      .stats-band { grid-template-columns: repeat(2, 1fr); padding: 1rem; }
+      .section { padding: 4rem 1.5rem; }
+      .temas-grid { grid-template-columns: 1fr; }
+      .req-split { grid-template-columns: 1fr; gap: 2rem; }
+      .cta-section { padding: 5rem 1.5rem; }
+      footer { flex-direction: column; gap: 0.75rem; text-align: center; padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav class="layer">
+  <div class="nav-logo">AGRINHO <span>2026</span></div>
+  <ul class="nav-links">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#temas">Temas</a></li>
+    <li><a href="#requisitos">Requisitos</a></li>
+    <li><a href="#cronograma">Cronograma</a></li>
+  </ul>
+  <div class="nav-badge">FRONT-END</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero layer" id="inicio">
+  <p class="hero-label">Concurso Estadual Paraná 2026</p>
+  <h1 class="hero-title">
+    Do Campo<br />
+    para o <em>Código</em>
+  </h1>
+  <p class="hero-sub">
+    Mostre como o desenvolvimento web pode conectar o campo e a cidade,
+    celebrando a vida rural por meio de experiências digitais criativas e acessíveis.
+  </p>
+  <div class="hero-ctas">
+    <a href="#sobre" class="btn-primary">Saiba Mais</a>
+    <a href="#requisitos" class="btn-outline">Ver Requisitos</a>
+  </div>
+  <div class="hero-scroll">
+    <span class="scroll-dot"></span>
+    Role para explorar
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-band layer">
+  <div class="stat-item">
+    <div class="stat-num" id="cnt-anos">19</div>
+    <div class="stat-label">Anos de história</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">399</div>
+    <div class="stat-label">Municípios participantes</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">8+</div>
+    <div class="stat-label">Categorias</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">∞</div>
+    <div class="stat-label">Histórias para contar</div>
+  </div>
+</div>
+
+<!-- SOBRE -->
+<section class="section layer" id="sobre">
+  <p class="section-tag reveal">// sobre o agrinho</p>
+  <h2 class="section-title reveal">
+    A tecnologia <mark>cultivando</mark><br />o futuro
+  </h2>
+  <p class="section-body reveal">
+    O Agrinho é um programa educativo do SENAR-PR que integra escola, família e
+    comunidade em torno de valores como sustentabilidade, cidadania e meio ambiente.
+    Em 2026, a categoria <strong>Desenvolvimento Front-End</strong> convida estudantes
+    a criarem sites e páginas que celebrem a cultura, a natureza e a identidade do
+    Paraná Rural.
+  </p>
+</section>
+
+<!-- TEMAS -->
+<section class="section layer" id="temas" style="padding-top: 0;">
+  <p class="section-tag reveal">// temas desta edição</p>
+  <h2 class="section-title reveal">Do jeito do campo,<br />com a força da web</h2>
+  <br /><br />
+
+  <div class="temas-grid reveal">
+    <div class="tema-card">
+      <span class="tema-num">01 &mdash;</span>
+      <span class="tema-icon">🌱</span>
+      <h3 class="tema-title">Sustentabilidade Rural</h3>
+      <p class="tema-desc">
+        Mostre práticas agrícolas sustentáveis, agroecologia e respeito ao meio ambiente
+        por meio de interfaces responsivas e acessíveis.
+      </p>
+    </div>
+    <div class="tema-card">
+      <span class="tema-num">02 &mdash;</span>
+      <span class="tema-icon">🚜</span>
+      <h3 class="tema-title">Vida no Campo</h3>
+      <p class="tema-desc">
+        Valorize a cultura, os saberes e a identidade do povo rural paranaense.
+        Histórias reais, contadas com HTML, CSS e JavaScript.
+      </p>
+    </div>
+    <div class="tema-card">
+      <span class="tema-num">03 &mdash;</span>
+      <span class="tema-icon">🌍</span>
+      <h3 class="tema-title">Campo & Cidade</h3>
+      <p class="tema-desc">
+        Explore a relação entre o campo e o espaço urbano: alimento, trabalho,
+        tecnologia e interdependência, apresentados visualmente na web.
+      </p>
+    </div>
+    <div class="tema-card">
+      <span class="tema-num">04 &mdash;</span>
+      <span class="tema-icon">💧</span>
+      <h3 class="tema-title">Água e Biodiversidade</h3>
+      <p class="tema-desc">
+        Rios, matas e biodiversidade do Paraná. Crie experiências digitais que
+        conscientizem e emocionem sobre a riqueza natural do estado.
+      </p>
+    </div>
+    <div class="tema-card">
+      <span class="tema-num">05 &mdash;</span>
+      <span class="tema-icon">📡</span>
+      <h3 class="tema-title">Tecnologia no Agro</h3>
+      <p class="tema-desc">
+        Drones, sensores, IoT e inovação agrícola. Apresente o agro do futuro
+        com visual moderno, dados e interatividade.
+      </p>
+    </div>
+    <div class="tema-card">
+      <span class="tema-num">06 &mdash;</span>
+      <span class="tema-icon">🎶</span>
+      <h3 class="tema-title">Cultura & Tradições</h3>
+      <p class="tema-desc">
+        Festa junina, artesanato, culinária típica, folclore. Eternize tradições
+        paranaenses em projetos web criativos e bem-acabados.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- REQUISITOS -->
+<section class="section layer" id="requisitos">
+  <div class="req-split">
+    <div>
+      <p class="section-tag reveal">// requisitos técnicos</p>
+      <h2 class="section-title reveal">O que seu projeto<br />precisa ter</h2>
+      <p class="section-body reveal">
+        Avaliamos criatividade, usabilidade e qualidade de código. Não é preciso
+        frameworks complexos &mdash; o que importa é a solução ser funcional,
+        acessível e bem apresentada.
+      </p>
+
+      <div class="tech-row reveal">
+        <span class="tech-pill destaque">HTML5</span>
+        <span class="tech-pill destaque">CSS3</span>
+        <span class="tech-pill destaque">JavaScript</span>
+        <span class="tech-pill">React (opcional)</span>
+        <span class="tech-pill">Vue (opcional)</span>
+        <span class="tech-pill">Responsivo</span>
+        <span class="tech-pill">Acessível</span>
+        <span class="tech-pill">Git</span>
+      </div>
+    </div>
+
+    <ul class="req-list reveal">
+      <li class="req-item">
+        <span class="req-num">01</span>
+        <span class="req-text"><strong>Página única ou multi-página</strong> — site com no mínimo 3 seções bem estruturadas e navegação funcional.</span>
+      </li>
+      <li class="req-item">
+        <span class="req-num">02</span>
+        <span class="req-text"><strong>Design responsivo</strong> — compatível com celular, tablet e desktop sem quebras de layout.</span>
+      </li>
+      <li class="req-item">
+        <span class="req-num">03</span>
+        <span class="req-text"><strong>Código semântico</strong> — uso correto de tags HTML5 e estrutura legível por leitores de tela.</span>
+      </li>
+      <li class="req-item">
+        <span class="req-num">04</span>
+        <span class="req-text"><strong>Originalidade</strong> — artes, textos e conteúdos criados pelo(a) estudante ou com uso legítimo de fontes abertas.</span>
+      </li>
+      <li class="req-item">
+        <span class="req-num">05</span>
+        <span class="req-text"><strong>Tema Agrinho</strong> — o projeto deve estar diretamente relacionado a um dos temas desta edição.</span>
+      </li>
+      <li class="req-item">
+        <span class="req-num">06</span>
+        <span class="req-text"><strong>Entrega via repositório</strong> — código-fonte enviado no GitHub ou GitLab com README explicando o projeto.</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- CRONOGRAMA -->
+<section class="section layer" id="cronograma" style="background: rgba(255,255,255,0.015); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05);">
+  <p class="section-tag reveal">// cronograma 2026</p>
+  <h2 class="section-title reveal">Datas importantes</h2>
+
+  <div class="timeline reveal" style="max-width: 560px; margin-top: 3rem;">
+    <div class="tl-item">
+      <p class="tl-date">Março 2026</p>
+      <h3 class="tl-event">Lançamento Oficial</h3>
+      <p class="tl-desc">Divulgação do regulamento e abertura das inscrições nas escolas participantes.</p>
+    </div>
+    <div class="tl-item">
+      <p class="tl-date">Abril – Junho 2026</p>
+      <h3 class="tl-event">Desenvolvimento</h3>
+      <p class="tl-desc">Período de criação dos projetos. Orientação com professores e tutoriais de apoio.</p>
+    </div>
+    <div class="tl-item">
+      <p class="tl-date">Julho 2026</p>
+      <h3 class="tl-event">Envio dos Projetos</h3>
+      <p class="tl-desc">Prazo final para submissão dos repositórios e formulário de inscrição.</p>
+    </div>
+    <div class="tl-item">
+      <p class="tl-date">Agosto – Setembro 2026</p>
+      <h3 class="tl-event">Avaliação</h3>
+      <p class="tl-desc">Banca avaliadora analisa usabilidade, criatividade, código e adesão ao tema.</p>
+    </div>
+    <div class="tl-item">
+      <p class="tl-date">Outubro 2026</p>
+      <h3 class="tl-event">Premiação Estadual</h3>
+      <p class="tl-desc">Cerimônia com divulgação dos vencedores e entrega de prêmios em Curitiba.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section layer">
+  <h2 class="cta-title reveal">Pronto para plantar<br />o seu projeto?</h2>
+  <p class="cta-sub reveal">
+    Junte-se a estudantes de todo o Paraná e mostre como o código pode celebrar
+    nossa terra, nossa gente e nosso futuro.
+  </p>
+  <div class="hero-ctas reveal" style="justify-content: center;">
+    <a href="https://www.agrinho.com.br" target="_blank" class="btn-primary">Acessar Portal Agrinho</a>
+    <a href="#sobre" class="btn-outline">Voltar ao topo ↑</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="layer">
+  <div class="footer-copy">© 2026 Agrinho – Programa Educacional SENAR-PR. Todos os direitos reservados.</div>
+  <div class="footer-senar">SENAR-PR</div>
+</footer>
+
+<!-- SCRIPTS -->
+<script>
+  /* ── Plano de fundo: curvas de nível animadas (terreno agrícola) ── */
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, t = 0;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  /* Gera um ponto y de uma onda composta suave */
+  function wave(x, offsetY, freq, amp, phase, t) {
+    return offsetY
+      + Math.sin(x * freq + phase + t * 0.4)  * amp
+      + Math.sin(x * freq * 1.7 + t * 0.25)   * amp * 0.45
+      + Math.sin(x * freq * 0.5 + t * 0.15)   * amp * 0.3;
+  }
+
+  /* Configuração das camadas — cada uma é uma "curva de nível" */
+  const layers = [
+    { yBase: 0.18, freq: 0.0025, amp: 55, phase: 0.0,  color: [45,  158, 79,  0.06] },
+    { yBase: 0.28, freq: 0.003,  amp: 48, phase: 1.2,  color: [45,  158, 79,  0.09] },
+    { yBase: 0.40, freq: 0.0028, amp: 42, phase: 2.5,  color: [45,  158, 79,  0.07] },
+    { yBase: 0.52, freq: 0.0022, amp: 52, phase: 0.8,  color: [45,  158, 79,  0.08] },
+    { yBase: 0.63, freq: 0.003,  amp: 38, phase: 3.1,  color: [45,  158, 79,  0.06] },
+    { yBase: 0.74, freq: 0.0026, amp: 44, phase: 1.9,  color: [232, 200, 50,  0.04] },
+    { yBase: 0.85, freq: 0.002,  amp: 40, phase: 0.4,  color: [232, 200, 50,  0.05] },
+    { yBase: 0.94, freq: 0.003,  amp: 30, phase: 2.2,  color: [45,  158, 79,  0.05] },
+  ];
+
+  function drawBg() {
+    ctx.clearRect(0, 0, W, H);
+
+    layers.forEach(l => {
+      const [r, g, b, a] = l.color;
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+
+      for (let x = 0; x <= W; x += 3) {
+        const y = wave(x, l.yBase * H, l.freq, l.amp, l.phase, t);
+        ctx.lineTo(x, y);
+      }
+
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
+      ctx.fill();
+
+      /* Linha fina no topo da onda — efeito "curva de nível" */
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 3) {
+        const y = wave(x, l.yBase * H, l.freq, l.amp, l.phase, t);
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = `rgba(${r},${g},${b},${Math.min(a * 2.5, 0.22)})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    t += 0.012;
+    requestAnimationFrame(drawBg);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  drawBg();
+
+  /* Reveal ao scroll */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  /* Counter de anos */
+  function animCount(el, target, duration = 1200) {
+    let start = null;
+    const step = ts => {
+      if (!start) start = ts;
+      const prog = Math.min((ts - start) / duration, 1);
+      el.textContent = Math.round(prog * target);
+      if (prog < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const statsObs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      animCount(document.getElementById('cnt-anos'), 19);
+      statsObs.disconnect();
+    }
+  }, { threshold: 0.5 });
+
+  statsObs.observe(document.querySelector('.stats-band'));
+</script>
+</body>
+</html>
